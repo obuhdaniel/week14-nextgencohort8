@@ -8,30 +8,26 @@ import { UsersController } from './users.controller.js';
 import { UsersService } from './users.service.js';
 import { ExampleMiddleware } from './middleware/example/example.middleware.js';
 import { AnotherMiddleware } from './middleware/another/another.middleware.js';
+import { PasswordRateLimitMiddleware } from './middleware/password-rate-limit/password-rate-limit.middleware.js';
+import { PasswordRateLimitModule } from '../password-rate-limit/password-rate-limit.module.js';
 
 @Module({
+  imports: [PasswordRateLimitModule],
   controllers: [UsersController],
-  providers: [UsersService],
+  providers: [UsersService, PasswordRateLimitMiddleware],
 })
 export class UsersModule implements NestModule {
   configure(consum: MiddlewareConsumer) {
     consum
-      .apply(ExampleMiddleware)
-      .forRoutes(
-        {
-          path: 'users/all',
-          method: RequestMethod.GET,
-        },
-        {
-          path: 'users/create',
-          method: RequestMethod.POST,
-        },
-        {
-          path: 'users/query',
-          method: RequestMethod.GET,
-        },
-      )
+    
       .apply(AnotherMiddleware)
-      .forRoutes('users');
+      .forRoutes('users')
+
+      //apply the middleware to the change password endpoint only
+      .apply(PasswordRateLimitMiddleware)
+      .forRoutes({
+        path: 'users/change-password',
+        method: RequestMethod.POST
+      })
   }
 }

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { UsersModule } from './users/users.module.js';
+import { PasswordRateLimitModule } from './password-rate-limit/password-rate-limit.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -15,6 +16,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'getting-started-to-nestjs',
     }),
     UsersModule,
+    PasswordRateLimitModule,
   ],
   controllers: [],
   providers: [],

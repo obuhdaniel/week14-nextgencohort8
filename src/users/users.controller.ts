@@ -15,6 +15,7 @@ import type { Request, Response } from 'express';
 import { CreateUserDto } from './dto/createUser.dto.js';
 import { ParseIntPipePipe } from './pipes/parse-int-pipe/parse-int-pipe.pipe.js';
 import { UsersService } from './users.service.js';
+import { ChangePasswordDTO } from './dto/change-user-password.dto.js';
 
 @Controller('users')
 export class UsersController {
@@ -50,6 +51,14 @@ export class UsersController {
     console.log(asc, sortBy);
     return `get user by ascending order ${asc} and sort by ${sortBy}`;
   }
+  
+  //place this endpoint above the /:id endpoint so it is not read as a number
+  @Post('change-password')
+  changePassword(
+    @Body() dto: ChangePasswordDTO,
+  ){
+    return this.userService.changePassword(dto);
+  }
 
   @Get(':id')
   getUserById(@Param('id', ParseIntPipePipe) id: number) {
@@ -66,4 +75,7 @@ export class UsersController {
     console.log(id, postId, likeId);
     return `get user by id ${id} and post id ${postId} and like id ${likeId}`;
   }
+
+
+
 }
